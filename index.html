@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +17,7 @@
         .scrollbar-thin::-webkit-scrollbar { width: 6px; }
         .scrollbar-thin::-webkit-scrollbar-track { background: #334155; border-radius: 3px; }
         .scrollbar-thin::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        .modal-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
     </style>
 </head>
 <body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen">
@@ -36,29 +38,49 @@
                 <p class="text-slate-400 mt-1">Track your finances, month by month</p>
             </div>
             
-            <!-- Month Selector -->
-            <div class="flex items-center gap-3">
+            <!-- Year & Month Selector -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <!-- Year Dropdown -->
                 <div class="relative">
-                    <select id="monthSelect" class="appearance-none glass border border-slate-700/50 text-white px-6 py-3 pr-12 rounded-xl text-lg font-medium cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all shadow-lg shadow-purple-500/10">
-                        <option value="0">January 2025</option>
-                        <option value="1">February 2025</option>
-                        <option value="2">March 2025</option>
-                        <option value="3">April 2025</option>
-                        <option value="4">May 2025</option>
-                        <option value="5">June 2025</option>
-                        <option value="6">July 2025</option>
-                        <option value="7">August 2025</option>
-                        <option value="8">September 2025</option>
-                        <option value="9">October 2025</option>
-                        <option value="10">November 2025</option>
-                        <option value="11">December 2025</option>
+                    <select id="yearSelect" class="appearance-none glass border border-slate-700/50 text-white px-4 py-3 pr-10 rounded-xl text-lg font-medium cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all shadow-lg shadow-purple-500/10">
                     </select>
-                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                         <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </div>
                 </div>
+                
+                <!-- Month Dropdown -->
+                <div class="relative">
+                    <select id="monthSelect" class="appearance-none glass border border-slate-700/50 text-white px-4 py-3 pr-10 rounded-xl text-lg font-medium cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all shadow-lg shadow-purple-500/10">
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Add Item Button -->
+                <button id="addItemBtn" class="px-4 py-3 rounded-xl font-medium transition-all bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Item
+                </button>
                 
                 <button id="editBtn" class="px-4 py-3 rounded-xl font-medium transition-all glass border border-slate-700/50 text-slate-300 hover:border-purple-500/50">
                     ✎ Edit
@@ -115,7 +137,6 @@
                         <span class="text-2xl">💵</span> Income Sources
                     </h2>
                     <div id="incomeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Income items will be inserted here -->
                     </div>
                 </div>
 
@@ -135,7 +156,6 @@
                                 </tr>
                             </thead>
                             <tbody id="expenseTable">
-                                <!-- Expense rows will be inserted here -->
                             </tbody>
                             <tfoot>
                                 <tr class="text-white font-semibold border-t border-slate-700/50">
@@ -161,7 +181,6 @@
                         <canvas id="pieChart" width="200" height="200"></canvas>
                     </div>
                     <div id="pieLegend" class="grid grid-cols-2 gap-2 mt-4 max-h-32 overflow-y-auto scrollbar-thin">
-                        <!-- Legend will be inserted here -->
                     </div>
                 </div>
 
@@ -203,14 +222,74 @@
 
         <!-- Footer -->
         <div class="mt-8 text-center text-slate-500 text-sm">
-            <p>💡 Tip: Click "Edit" to update your income and expenses. Closing balances automatically carry forward to the next month.</p>
+            <p>💡 Tip: Click "Add Item" to add income or expenses. Use "Edit" to modify existing values. Closing balances automatically carry forward.</p>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="glass border border-slate-700/50 rounded-2xl p-6 w-full max-w-md relative">
+            <button id="closeModal" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            
+            <h3 class="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+                <span class="text-2xl">➕</span> Add New Item
+            </h3>
+            
+            <div class="space-y-4">
+                <!-- Type Selection -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Type</label>
+                    <div class="flex gap-3">
+                        <button id="typeIncome" class="flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30">
+                            💰 Income
+                        </button>
+                        <button id="typeExpense" class="flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700">
+                            💸 Expense
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Category Selection -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Category</label>
+                    <select id="categorySelect" class="w-full appearance-none glass border border-slate-700/50 text-white px-4 py-3 rounded-xl cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                    </select>
+                </div>
+                
+                <!-- Description (Optional) -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Description (optional)</label>
+                    <input type="text" id="itemDescription" placeholder="e.g., Bonus, Electric bill..." 
+                        class="w-full glass border border-slate-700/50 text-white px-4 py-3 rounded-xl placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                </div>
+                
+                <!-- Amount -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+                        <input type="number" id="itemAmount" placeholder="0.00" min="0" step="0.01"
+                            class="w-full glass border border-slate-700/50 text-white pl-8 pr-4 py-3 rounded-xl placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                    </div>
+                </div>
+                
+                <!-- Add Button -->
+                <button id="confirmAddItem" class="w-full py-3 px-4 rounded-xl font-medium transition-all bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/30 mt-2">
+                    Add to Budget
+                </button>
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Data Structure
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const START_YEAR = 2026;
+        const END_YEAR = 2036;
         
         const EXPENSE_CATEGORIES = [
             { id: 'housing', name: 'Housing & Rent', icon: '🏠', color: '#6366f1' },
@@ -233,59 +312,87 @@
             { id: 'other_income', name: 'Other Income', icon: '💵' },
         ];
 
-        let yearlyData = {};
+        let allYearsData = {};
+        let selectedYear = START_YEAR;
         let selectedMonth = 0;
         let editMode = false;
         let pieChart = null;
         let barChart = null;
+        let addItemType = 'income';
 
-        // Initialize sample data
-        function initializeData() {
-            let runningBalance = 2500;
+        function populateYearDropdown() {
+            const yearSelect = document.getElementById('yearSelect');
+            yearSelect.innerHTML = '';
+            for (let year = START_YEAR; year <= END_YEAR; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function initializeAllData() {
+            // Try to load saved data from localStorage
+            const savedData = localStorage.getItem('budgetData');
+            if (savedData) {
+                allYearsData = JSON.parse(savedData);
+                return;
+            }
             
-            MONTHS.forEach((month, index) => {
-                const monthData = {
-                    openingBalance: runningBalance,
-                    income: {
-                        salary: 4500 + Math.floor(Math.random() * 500),
-                        freelance: Math.floor(Math.random() * 800),
-                        investments: Math.floor(Math.random() * 200),
-                        other_income: Math.floor(Math.random() * 150),
-                    },
-                    expenses: {
-                        housing: 1200,
-                        utilities: 150 + Math.floor(Math.random() * 50),
-                        groceries: 400 + Math.floor(Math.random() * 100),
-                        transport: 200 + Math.floor(Math.random() * 100),
-                        healthcare: Math.floor(Math.random() * 150),
-                        entertainment: 100 + Math.floor(Math.random() * 100),
-                        dining: 150 + Math.floor(Math.random() * 100),
-                        shopping: Math.floor(Math.random() * 200),
-                        subscriptions: 50 + Math.floor(Math.random() * 30),
-                        savings: 500,
-                        other: Math.floor(Math.random() * 100),
-                    },
-                    budgeted: {
-                        housing: 1200,
-                        utilities: 180,
-                        groceries: 450,
-                        transport: 250,
-                        healthcare: 100,
-                        entertainment: 150,
-                        dining: 200,
-                        shopping: 150,
-                        subscriptions: 80,
-                        savings: 500,
-                        other: 100,
-                    },
-                };
+            // Initialize with empty/zero values
+            let runningBalance = 0;
+            
+            for (let year = START_YEAR; year <= END_YEAR; year++) {
+                allYearsData[year] = {};
                 
-                const totalIncome = Object.values(monthData.income).reduce((a, b) => a + b, 0);
-                const totalExpenses = Object.values(monthData.expenses).reduce((a, b) => a + b, 0);
-                runningBalance = monthData.openingBalance + totalIncome - totalExpenses;
-                
-                yearlyData[index] = monthData;
-            });
+                MONTHS.forEach((month, index) => {
+                    const monthData = {
+                        openingBalance: runningBalance,
+                        income: {
+                            salary: 0,
+                            freelance: 0,
+                            investments: 0,
+                            other_income: 0,
+                        },
+                        expenses: {
+                            housing: 0,
+                            utilities: 0,
+                            groceries: 0,
+                            transport: 0,
+                            healthcare: 0,
+                            entertainment: 0,
+                            dining: 0,
+                            shopping: 0,
+                            subscriptions: 0,
+                            savings: 0,
+                            other: 0,
+                        },
+                        budgeted: {
+                            housing: 1200,
+                            utilities: 180,
+                            groceries: 450,
+                            transport: 250,
+                            healthcare: 100,
+                            entertainment: 150,
+                            dining: 200,
+                            shopping: 150,
+                            subscriptions: 80,
+                            savings: 500,
+                            other: 100,
+                        },
+                    };
+                    
+                    const totalIncome = Object.values(monthData.income).reduce((a, b) => a + b, 0);
+                    const totalExpenses = Object.values(monthData.expenses).reduce((a, b) => a + b, 0);
+                    runningBalance = monthData.openingBalance + totalIncome - totalExpenses;
+                    
+                    allYearsData[year][index] = monthData;
+                });
+            }
+        }
+        
+        function saveData() {
+            localStorage.setItem('budgetData', JSON.stringify(allYearsData));
         }
 
         function formatCurrency(amount) {
@@ -297,20 +404,36 @@
             }).format(amount);
         }
 
-        function recalculateBalances(fromMonth = 0) {
-            let runningBalance = fromMonth === 0 ? 2500 : yearlyData[fromMonth].openingBalance;
+        function getYearlyData() {
+            return allYearsData[selectedYear];
+        }
+
+        function recalculateBalances(fromYear = START_YEAR, fromMonth = 0) {
+            let runningBalance;
             
-            for (let i = fromMonth; i < 12; i++) {
-                if (i > fromMonth) {
-                    yearlyData[i].openingBalance = runningBalance;
+            if (fromYear === START_YEAR && fromMonth === 0) {
+                runningBalance = 2500;
+            } else {
+                runningBalance = allYearsData[fromYear][fromMonth].openingBalance;
+            }
+            
+            for (let year = fromYear; year <= END_YEAR; year++) {
+                const startMonth = (year === fromYear) ? fromMonth : 0;
+                
+                for (let month = startMonth; month < 12; month++) {
+                    if (!(year === fromYear && month === fromMonth)) {
+                        allYearsData[year][month].openingBalance = runningBalance;
+                    }
+                    const data = allYearsData[year][month];
+                    const income = Object.values(data.income).reduce((a, b) => a + b, 0);
+                    const expenses = Object.values(data.expenses).reduce((a, b) => a + b, 0);
+                    runningBalance = data.openingBalance + income - expenses;
                 }
-                const income = Object.values(yearlyData[i].income).reduce((a, b) => a + b, 0);
-                const expenses = Object.values(yearlyData[i].expenses).reduce((a, b) => a + b, 0);
-                runningBalance = yearlyData[i].openingBalance + income - expenses;
             }
         }
 
         function renderDashboard() {
+            const yearlyData = getYearlyData();
             const data = yearlyData[selectedMonth];
             const totalIncome = Object.values(data.income).reduce((a, b) => a + b, 0);
             const totalExpenses = Object.values(data.expenses).reduce((a, b) => a + b, 0);
@@ -318,7 +441,6 @@
             const closingBalance = data.openingBalance + totalIncome - totalExpenses;
             const netSavings = totalIncome - totalExpenses;
 
-            // Update balance cards
             document.getElementById('openingBalance').textContent = formatCurrency(data.openingBalance);
             document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
             document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
@@ -329,7 +451,6 @@
             netChangeEl.textContent = `${netSavings >= 0 ? '↑' : '↓'} ${formatCurrency(Math.abs(netSavings))} this month`;
             netChangeEl.className = `text-xs mt-1 ${netSavings >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // Render income grid
             const incomeGrid = document.getElementById('incomeGrid');
             incomeGrid.innerHTML = INCOME_SOURCES.map(source => `
                 <div class="flex items-center justify-between bg-slate-900/50 rounded-xl p-4 border border-slate-700/30 hover:border-emerald-500/30 transition-all">
@@ -347,7 +468,6 @@
                 </div>
             `).join('');
 
-            // Render expense table
             const expenseTable = document.getElementById('expenseTable');
             expenseTable.innerHTML = EXPENSE_CATEGORIES.map(cat => {
                 const budgeted = data.budgeted[cat.id];
@@ -391,14 +511,12 @@
                 `;
             }).join('');
 
-            // Update totals
             document.getElementById('totalBudgeted').textContent = formatCurrency(totalBudgeted);
             document.getElementById('totalActual').textContent = formatCurrency(totalExpenses);
             const totalRemainingEl = document.getElementById('totalRemaining');
             totalRemainingEl.textContent = formatCurrency(totalBudgeted - totalExpenses);
             totalRemainingEl.className = `py-4 px-2 text-right ${totalBudgeted - totalExpenses >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // Update summary
             document.getElementById('savingsRate').textContent = totalIncome > 0 ? `${((netSavings / totalIncome) * 100).toFixed(1)}%` : '0%';
             document.getElementById('savingsRate').className = `font-semibold ${netSavings >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             
@@ -414,9 +532,9 @@
         }
 
         function renderCharts() {
+            const yearlyData = getYearlyData();
             const data = yearlyData[selectedMonth];
             
-            // Pie Chart Data
             const pieData = EXPENSE_CATEGORIES
                 .filter(cat => data.expenses[cat.id] > 0)
                 .map(cat => ({
@@ -425,7 +543,6 @@
                     color: cat.color,
                 }));
 
-            // Destroy existing pie chart
             if (pieChart) pieChart.destroy();
 
             const pieCtx = document.getElementById('pieChart').getContext('2d');
@@ -454,7 +571,6 @@
                 }
             });
 
-            // Pie Legend
             document.getElementById('pieLegend').innerHTML = pieData.slice(0, 6).map(item => `
                 <div class="flex items-center gap-2 text-sm">
                     <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.color}"></span>
@@ -462,7 +578,6 @@
                 </div>
             `).join('');
 
-            // Bar Chart Data
             const barData = MONTHS.map((month, i) => {
                 const d = yearlyData[i];
                 const income = Object.values(d.income).reduce((a, b) => a + b, 0);
@@ -470,7 +585,6 @@
                 return d.openingBalance + income - expenses;
             });
 
-            // Destroy existing bar chart
             if (barChart) barChart.destroy();
 
             const barCtx = document.getElementById('barChart').getContext('2d');
@@ -513,25 +627,89 @@
             });
         }
 
-        // Update functions
         window.updateIncome = function(sourceId, value) {
-            yearlyData[selectedMonth].income[sourceId] = parseFloat(value) || 0;
-            recalculateBalances(selectedMonth);
+            allYearsData[selectedYear][selectedMonth].income[sourceId] = parseFloat(value) || 0;
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
             renderDashboard();
         };
 
         window.updateExpense = function(categoryId, value) {
-            yearlyData[selectedMonth].expenses[categoryId] = parseFloat(value) || 0;
-            recalculateBalances(selectedMonth);
+            allYearsData[selectedYear][selectedMonth].expenses[categoryId] = parseFloat(value) || 0;
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
             renderDashboard();
         };
 
         window.updateBudgeted = function(categoryId, value) {
-            yearlyData[selectedMonth].budgeted[categoryId] = parseFloat(value) || 0;
+            allYearsData[selectedYear][selectedMonth].budgeted[categoryId] = parseFloat(value) || 0;
+            saveData();
             renderDashboard();
         };
 
-        // Event Listeners
+        function openModal() {
+            document.getElementById('addItemModal').classList.remove('hidden');
+            updateCategoryOptions();
+        }
+
+        function closeModal() {
+            document.getElementById('addItemModal').classList.add('hidden');
+            document.getElementById('itemDescription').value = '';
+            document.getElementById('itemAmount').value = '';
+        }
+
+        function updateCategoryOptions() {
+            const categorySelect = document.getElementById('categorySelect');
+            const options = addItemType === 'income' ? INCOME_SOURCES : EXPENSE_CATEGORIES;
+            
+            categorySelect.innerHTML = options.map(opt => 
+                `<option value="${opt.id}">${opt.icon} ${opt.name}</option>`
+            ).join('');
+        }
+
+        function setAddItemType(type) {
+            addItemType = type;
+            
+            const incomeBtn = document.getElementById('typeIncome');
+            const expenseBtn = document.getElementById('typeExpense');
+            
+            if (type === 'income') {
+                incomeBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-emerald-500/20 border border-emerald-500/50 text-emerald-400';
+                expenseBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700';
+            } else {
+                expenseBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-rose-500/20 border border-rose-500/50 text-rose-400';
+                incomeBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700';
+            }
+            
+            updateCategoryOptions();
+        }
+
+        function addItem() {
+            const categoryId = document.getElementById('categorySelect').value;
+            const amount = parseFloat(document.getElementById('itemAmount').value) || 0;
+            
+            if (amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (addItemType === 'income') {
+                allYearsData[selectedYear][selectedMonth].income[categoryId] += amount;
+            } else {
+                allYearsData[selectedYear][selectedMonth].expenses[categoryId] += amount;
+            }
+            
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
+            renderDashboard();
+            closeModal();
+        }
+
+        document.getElementById('yearSelect').addEventListener('change', function(e) {
+            selectedYear = parseInt(e.target.value);
+            renderDashboard();
+        });
+
         document.getElementById('monthSelect').addEventListener('change', function(e) {
             selectedMonth = parseInt(e.target.value);
             renderDashboard();
@@ -546,8 +724,18 @@
             renderDashboard();
         });
 
-        // Initialize
-        initializeData();
+        document.getElementById('addItemBtn').addEventListener('click', openModal);
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('typeIncome').addEventListener('click', () => setAddItemType('income'));
+        document.getElementById('typeExpense').addEventListener('click', () => setAddItemType('expense'));
+        document.getElementById('confirmAddItem').addEventListener('click', addItem);
+
+        document.getElementById('addItemModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        populateYearDropdown();
+        initializeAllData();
         renderDashboard();
     </script>
 </body>
