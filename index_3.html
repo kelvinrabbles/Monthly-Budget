@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(12px); }
+        select option { background: #1e293b; }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #334155; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        .modal-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen">
+    <!-- Decorative backgrounds -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-fuchsia-500/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-purple-200 to-fuchsia-200 bg-clip-text text-transparent tracking-tight">
+                    Budget Dashboard
+                </h1>
+                <p class="text-slate-400 mt-1">Track your finances, month by month</p>
+            </div>
+            
+            <!-- Year & Month Selector -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <!-- Year Dropdown -->
+                <div class="relative">
+                    <select id="yearSelect" class="appearance-none glass border border-slate-700/50 text-white px-4 py-3 pr-10 rounded-xl text-lg font-medium cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all shadow-lg shadow-purple-500/10">
+                    </select>
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Month Dropdown -->
+                <div class="relative">
+                    <select id="monthSelect" class="appearance-none glass border border-slate-700/50 text-white px-4 py-3 pr-10 rounded-xl text-lg font-medium cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all shadow-lg shadow-purple-500/10">
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Add Item Button -->
+                <button id="addItemBtn" class="px-4 py-3 rounded-xl font-medium transition-all bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Item
+                </button>
+                
+                <button id="editBtn" class="px-4 py-3 rounded-xl font-medium transition-all glass border border-slate-700/50 text-slate-300 hover:border-purple-500/50">
+                    ✎ Edit
+                </button>
+            </div>
+        </div>
+
+        <!-- Balance Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="glass border border-slate-700/50 rounded-2xl p-5 hover:border-blue-500/30 transition-all group">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">📂</span>
+                    <span class="text-slate-400 text-sm font-medium">Opening Balance</span>
+                </div>
+                <p id="openingBalance" class="text-2xl md:text-3xl font-bold text-blue-400 group-hover:text-blue-300 transition-colors">$0</p>
+                <p class="text-xs text-slate-500 mt-1">From previous month</p>
+            </div>
+            
+            <div class="glass border border-slate-700/50 rounded-2xl p-5 hover:border-emerald-500/30 transition-all group">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">💰</span>
+                    <span class="text-slate-400 text-sm font-medium">Total Income</span>
+                </div>
+                <p id="totalIncome" class="text-2xl md:text-3xl font-bold text-emerald-400 group-hover:text-emerald-300 transition-colors">$0</p>
+                <p class="text-xs text-slate-500 mt-1">This month</p>
+            </div>
+            
+            <div class="glass border border-slate-700/50 rounded-2xl p-5 hover:border-rose-500/30 transition-all group">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">💸</span>
+                    <span class="text-slate-400 text-sm font-medium">Total Expenses</span>
+                </div>
+                <p id="totalExpenses" class="text-2xl md:text-3xl font-bold text-rose-400 group-hover:text-rose-300 transition-colors">$0</p>
+                <p id="budgetPercent" class="text-xs text-slate-500 mt-1">0% of budget</p>
+            </div>
+            
+            <div class="bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-5 hover:border-purple-400/50 transition-all group shadow-lg shadow-purple-500/10">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">🏦</span>
+                    <span class="text-purple-300 text-sm font-medium">Closing Balance</span>
+                </div>
+                <p id="closingBalance" class="text-2xl md:text-3xl font-bold text-white group-hover:text-purple-100 transition-colors">$0</p>
+                <p id="netChange" class="text-xs mt-1 text-emerald-400">↑ $0 this month</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Income Section -->
+                <div class="glass border border-slate-700/50 rounded-2xl p-6">
+                    <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                        <span class="text-2xl">💵</span> Income Sources
+                    </h2>
+                    <div id="incomeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    </div>
+                </div>
+
+                <!-- Expenses Section -->
+                <div class="glass border border-slate-700/50 rounded-2xl p-6">
+                    <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                        <span class="text-2xl">📊</span> Expenses by Category
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-slate-400 text-sm border-b border-slate-700/50">
+                                    <th class="text-left py-3 px-2">Category</th>
+                                    <th class="text-right py-3 px-2">Budgeted</th>
+                                    <th class="text-right py-3 px-2">Actual</th>
+                                    <th class="text-right py-3 px-2">Remaining</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTable">
+                            </tbody>
+                            <tfoot>
+                                <tr class="text-white font-semibold border-t border-slate-700/50">
+                                    <td class="py-4 px-2">Total</td>
+                                    <td id="totalBudgeted" class="py-4 px-2 text-right text-slate-300">$0</td>
+                                    <td id="totalActual" class="py-4 px-2 text-right">$0</td>
+                                    <td id="totalRemaining" class="py-4 px-2 text-right text-emerald-400">$0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+                <!-- Expense Breakdown -->
+                <div class="glass border border-slate-700/50 rounded-2xl p-6">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <span class="text-xl">🥧</span> Expense Breakdown
+                    </h2>
+                    <div class="flex justify-center">
+                        <canvas id="pieChart" width="200" height="200"></canvas>
+                    </div>
+                    <div id="pieLegend" class="grid grid-cols-2 gap-2 mt-4 max-h-32 overflow-y-auto scrollbar-thin">
+                    </div>
+                </div>
+
+                <!-- Monthly Trend -->
+                <div class="glass border border-slate-700/50 rounded-2xl p-6">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <span class="text-xl">📈</span> Balance Trend
+                    </h2>
+                    <canvas id="barChart" height="150"></canvas>
+                </div>
+
+                <!-- Quick Summary -->
+                <div class="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 backdrop-blur-sm border border-indigo-500/20 rounded-2xl p-6">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <span class="text-xl">✨</span> Monthly Summary
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Savings Rate</span>
+                            <span id="savingsRate" class="font-semibold text-emerald-400">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Budget Used</span>
+                            <span id="budgetUsed" class="font-semibold text-emerald-400">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Net Change</span>
+                            <span id="netChangeSum" class="font-semibold text-emerald-400">+$0</span>
+                        </div>
+                        <hr class="border-slate-700/50 my-3">
+                        <div class="text-center">
+                            <p class="text-slate-400 text-sm mb-1">Next month opens with</p>
+                            <p id="nextMonthOpening" class="text-2xl font-bold text-purple-400">$0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center text-slate-500 text-sm">
+            <p>💡 Tip: Click "Add Item" to add income or expenses. Use "Edit" to modify existing values. Closing balances automatically carry forward.</p>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="glass border border-slate-700/50 rounded-2xl p-6 w-full max-w-md relative">
+            <button id="closeModal" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            
+            <h3 class="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+                <span class="text-2xl">➕</span> Add New Item
+            </h3>
+            
+            <div class="space-y-4">
+                <!-- Type Selection -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Type</label>
+                    <div class="flex gap-3">
+                        <button id="typeIncome" class="flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30">
+                            💰 Income
+                        </button>
+                        <button id="typeExpense" class="flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700">
+                            💸 Expense
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Category Selection -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Category</label>
+                    <select id="categorySelect" class="w-full appearance-none glass border border-slate-700/50 text-white px-4 py-3 rounded-xl cursor-pointer hover:border-purple-500/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                    </select>
+                </div>
+                
+                <!-- Description (Optional) -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Description (optional)</label>
+                    <input type="text" id="itemDescription" placeholder="e.g., Bonus, Electric bill..." 
+                        class="w-full glass border border-slate-700/50 text-white px-4 py-3 rounded-xl placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                </div>
+                
+                <!-- Amount -->
+                <div>
+                    <label class="block text-slate-400 text-sm font-medium mb-2">Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+                        <input type="number" id="itemAmount" placeholder="0.00" min="0" step="0.01"
+                            class="w-full glass border border-slate-700/50 text-white pl-8 pr-4 py-3 rounded-xl placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all">
+                    </div>
+                </div>
+                
+                <!-- Add Button -->
+                <button id="confirmAddItem" class="w-full py-3 px-4 rounded-xl font-medium transition-all bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/30 mt-2">
+                    Add to Budget
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const START_YEAR = 2026;
+        const END_YEAR = 2036;
+        
+        const EXPENSE_CATEGORIES = [
+            { id: 'housing', name: 'Housing & Rent', icon: '🏠', color: '#6366f1' },
+            { id: 'utilities', name: 'Utilities', icon: '💡', color: '#8b5cf6' },
+            { id: 'groceries', name: 'Groceries', icon: '🛒', color: '#a855f7' },
+            { id: 'transport', name: 'Transportation', icon: '🚗', color: '#d946ef' },
+            { id: 'healthcare', name: 'Healthcare', icon: '🏥', color: '#ec4899' },
+            { id: 'entertainment', name: 'Entertainment', icon: '🎬', color: '#f43f5e' },
+            { id: 'dining', name: 'Dining Out', icon: '🍽️', color: '#f97316' },
+            { id: 'shopping', name: 'Shopping', icon: '🛍️', color: '#eab308' },
+            { id: 'subscriptions', name: 'Subscriptions', icon: '📱', color: '#84cc16' },
+            { id: 'savings', name: 'Savings', icon: '💰', color: '#22c55e' },
+            { id: 'other', name: 'Other', icon: '📦', color: '#14b8a6' },
+        ];
+
+        const INCOME_SOURCES = [
+            { id: 'salary', name: 'Salary', icon: '💼' },
+            { id: 'freelance', name: 'Freelance', icon: '💻' },
+            { id: 'investments', name: 'Investments', icon: '📈' },
+            { id: 'other_income', name: 'Other Income', icon: '💵' },
+        ];
+
+        let allYearsData = {};
+        let selectedYear = START_YEAR;
+        let selectedMonth = 0;
+        let editMode = false;
+        let pieChart = null;
+        let barChart = null;
+        let addItemType = 'income';
+
+        function populateYearDropdown() {
+            const yearSelect = document.getElementById('yearSelect');
+            yearSelect.innerHTML = '';
+            for (let year = START_YEAR; year <= END_YEAR; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function initializeAllData() {
+            // Try to load saved data from localStorage
+            const savedData = localStorage.getItem('budgetData');
+            if (savedData) {
+                allYearsData = JSON.parse(savedData);
+                return;
+            }
+            
+            // Initialize with empty/zero values
+            let runningBalance = 0;
+            
+            for (let year = START_YEAR; year <= END_YEAR; year++) {
+                allYearsData[year] = {};
+                
+                MONTHS.forEach((month, index) => {
+                    const monthData = {
+                        openingBalance: runningBalance,
+                        income: {
+                            salary: 0,
+                            freelance: 0,
+                            investments: 0,
+                            other_income: 0,
+                        },
+                        expenses: {
+                            housing: 0,
+                            utilities: 0,
+                            groceries: 0,
+                            transport: 0,
+                            healthcare: 0,
+                            entertainment: 0,
+                            dining: 0,
+                            shopping: 0,
+                            subscriptions: 0,
+                            savings: 0,
+                            other: 0,
+                        },
+                        budgeted: {
+                            housing: 1200,
+                            utilities: 180,
+                            groceries: 450,
+                            transport: 250,
+                            healthcare: 100,
+                            entertainment: 150,
+                            dining: 200,
+                            shopping: 150,
+                            subscriptions: 80,
+                            savings: 500,
+                            other: 100,
+                        },
+                    };
+                    
+                    const totalIncome = Object.values(monthData.income).reduce((a, b) => a + b, 0);
+                    const totalExpenses = Object.values(monthData.expenses).reduce((a, b) => a + b, 0);
+                    runningBalance = monthData.openingBalance + totalIncome - totalExpenses;
+                    
+                    allYearsData[year][index] = monthData;
+                });
+            }
+        }
+        
+        function saveData() {
+            localStorage.setItem('budgetData', JSON.stringify(allYearsData));
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+            }).format(amount);
+        }
+
+        function getYearlyData() {
+            return allYearsData[selectedYear];
+        }
+
+        function recalculateBalances(fromYear = START_YEAR, fromMonth = 0) {
+            let runningBalance;
+            
+            if (fromYear === START_YEAR && fromMonth === 0) {
+                runningBalance = 2500;
+            } else {
+                runningBalance = allYearsData[fromYear][fromMonth].openingBalance;
+            }
+            
+            for (let year = fromYear; year <= END_YEAR; year++) {
+                const startMonth = (year === fromYear) ? fromMonth : 0;
+                
+                for (let month = startMonth; month < 12; month++) {
+                    if (!(year === fromYear && month === fromMonth)) {
+                        allYearsData[year][month].openingBalance = runningBalance;
+                    }
+                    const data = allYearsData[year][month];
+                    const income = Object.values(data.income).reduce((a, b) => a + b, 0);
+                    const expenses = Object.values(data.expenses).reduce((a, b) => a + b, 0);
+                    runningBalance = data.openingBalance + income - expenses;
+                }
+            }
+        }
+
+        function renderDashboard() {
+            const yearlyData = getYearlyData();
+            const data = yearlyData[selectedMonth];
+            const totalIncome = Object.values(data.income).reduce((a, b) => a + b, 0);
+            const totalExpenses = Object.values(data.expenses).reduce((a, b) => a + b, 0);
+            const totalBudgeted = Object.values(data.budgeted).reduce((a, b) => a + b, 0);
+            const closingBalance = data.openingBalance + totalIncome - totalExpenses;
+            const netSavings = totalIncome - totalExpenses;
+
+            document.getElementById('openingBalance').textContent = formatCurrency(data.openingBalance);
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('budgetPercent').textContent = `${((totalExpenses / totalBudgeted) * 100).toFixed(0)}% of budget`;
+            document.getElementById('closingBalance').textContent = formatCurrency(closingBalance);
+            
+            const netChangeEl = document.getElementById('netChange');
+            netChangeEl.textContent = `${netSavings >= 0 ? '↑' : '↓'} ${formatCurrency(Math.abs(netSavings))} this month`;
+            netChangeEl.className = `text-xs mt-1 ${netSavings >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            const incomeGrid = document.getElementById('incomeGrid');
+            incomeGrid.innerHTML = INCOME_SOURCES.map(source => `
+                <div class="flex items-center justify-between bg-slate-900/50 rounded-xl p-4 border border-slate-700/30 hover:border-emerald-500/30 transition-all">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">${source.icon}</span>
+                        <span class="text-slate-300 font-medium">${source.name}</span>
+                    </div>
+                    ${editMode ? `
+                        <input type="number" value="${data.income[source.id]}" 
+                            onchange="updateIncome('${source.id}', this.value)"
+                            class="w-28 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-right text-emerald-400 font-semibold focus:outline-none focus:border-emerald-500">
+                    ` : `
+                        <span class="text-emerald-400 font-semibold text-lg">${formatCurrency(data.income[source.id])}</span>
+                    `}
+                </div>
+            `).join('');
+
+            const expenseTable = document.getElementById('expenseTable');
+            expenseTable.innerHTML = EXPENSE_CATEGORIES.map(cat => {
+                const budgeted = data.budgeted[cat.id];
+                const actual = data.expenses[cat.id];
+                const remaining = budgeted - actual;
+                const percentUsed = budgeted > 0 ? (actual / budgeted) * 100 : 0;
+                const barColor = percentUsed > 100 ? 'bg-rose-500' : percentUsed > 80 ? 'bg-amber-500' : 'bg-emerald-500';
+
+                return `
+                    <tr class="border-b border-slate-700/30 hover:bg-slate-700/20 transition-colors">
+                        <td class="py-3 px-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full" style="background-color: ${cat.color}"></span>
+                                <span class="text-lg">${cat.icon}</span>
+                                <span class="text-slate-300">${cat.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-right">
+                            ${editMode ? `
+                                <input type="number" value="${budgeted}" 
+                                    onchange="updateBudgeted('${cat.id}', this.value)"
+                                    class="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-right text-slate-300 focus:outline-none focus:border-purple-500">
+                            ` : `<span class="text-slate-400">${formatCurrency(budgeted)}</span>`}
+                        </td>
+                        <td class="py-3 px-2 text-right">
+                            ${editMode ? `
+                                <input type="number" value="${actual}" 
+                                    onchange="updateExpense('${cat.id}', this.value)"
+                                    class="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-right text-white focus:outline-none focus:border-purple-500">
+                            ` : `<span class="text-white font-medium">${formatCurrency(actual)}</span>`}
+                        </td>
+                        <td class="py-3 px-2 text-right">
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="font-medium ${remaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatCurrency(remaining)}</span>
+                                <div class="w-20 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all ${barColor}" style="width: ${Math.min(percentUsed, 100)}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('totalBudgeted').textContent = formatCurrency(totalBudgeted);
+            document.getElementById('totalActual').textContent = formatCurrency(totalExpenses);
+            const totalRemainingEl = document.getElementById('totalRemaining');
+            totalRemainingEl.textContent = formatCurrency(totalBudgeted - totalExpenses);
+            totalRemainingEl.className = `py-4 px-2 text-right ${totalBudgeted - totalExpenses >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            document.getElementById('savingsRate').textContent = totalIncome > 0 ? `${((netSavings / totalIncome) * 100).toFixed(1)}%` : '0%';
+            document.getElementById('savingsRate').className = `font-semibold ${netSavings >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            
+            document.getElementById('budgetUsed').textContent = `${((totalExpenses / totalBudgeted) * 100).toFixed(1)}%`;
+            document.getElementById('budgetUsed').className = `font-semibold ${totalExpenses <= totalBudgeted ? 'text-emerald-400' : 'text-rose-400'}`;
+            
+            document.getElementById('netChangeSum').textContent = `${netSavings >= 0 ? '+' : ''}${formatCurrency(netSavings)}`;
+            document.getElementById('netChangeSum').className = `font-semibold ${netSavings >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            
+            document.getElementById('nextMonthOpening').textContent = formatCurrency(closingBalance);
+
+            renderCharts();
+        }
+
+        function renderCharts() {
+            const yearlyData = getYearlyData();
+            const data = yearlyData[selectedMonth];
+            
+            const pieData = EXPENSE_CATEGORIES
+                .filter(cat => data.expenses[cat.id] > 0)
+                .map(cat => ({
+                    label: cat.name,
+                    value: data.expenses[cat.id],
+                    color: cat.color,
+                }));
+
+            if (pieChart) pieChart.destroy();
+
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: pieData.map(d => d.label),
+                    datasets: [{
+                        data: pieData.map(d => d.value),
+                        backgroundColor: pieData.map(d => d.color),
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${formatCurrency(ctx.raw)}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('pieLegend').innerHTML = pieData.slice(0, 6).map(item => `
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.color}"></span>
+                    <span class="text-slate-400 truncate">${item.label}</span>
+                </div>
+            `).join('');
+
+            const barData = MONTHS.map((month, i) => {
+                const d = yearlyData[i];
+                const income = Object.values(d.income).reduce((a, b) => a + b, 0);
+                const expenses = Object.values(d.expenses).reduce((a, b) => a + b, 0);
+                return d.openingBalance + income - expenses;
+            });
+
+            if (barChart) barChart.destroy();
+
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: MONTHS.map(m => m.substring(0, 3)),
+                    datasets: [{
+                        data: barData,
+                        backgroundColor: MONTHS.map((_, i) => i === selectedMonth ? '#a855f7' : '#6366f1'),
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => formatCurrency(ctx.raw)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: '#334155' },
+                            ticks: { 
+                                color: '#94a3b8', 
+                                font: { size: 10 },
+                                callback: (value) => `$${value/1000}k`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.updateIncome = function(sourceId, value) {
+            allYearsData[selectedYear][selectedMonth].income[sourceId] = parseFloat(value) || 0;
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
+            renderDashboard();
+        };
+
+        window.updateExpense = function(categoryId, value) {
+            allYearsData[selectedYear][selectedMonth].expenses[categoryId] = parseFloat(value) || 0;
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
+            renderDashboard();
+        };
+
+        window.updateBudgeted = function(categoryId, value) {
+            allYearsData[selectedYear][selectedMonth].budgeted[categoryId] = parseFloat(value) || 0;
+            saveData();
+            renderDashboard();
+        };
+
+        function openModal() {
+            document.getElementById('addItemModal').classList.remove('hidden');
+            updateCategoryOptions();
+        }
+
+        function closeModal() {
+            document.getElementById('addItemModal').classList.add('hidden');
+            document.getElementById('itemDescription').value = '';
+            document.getElementById('itemAmount').value = '';
+        }
+
+        function updateCategoryOptions() {
+            const categorySelect = document.getElementById('categorySelect');
+            const options = addItemType === 'income' ? INCOME_SOURCES : EXPENSE_CATEGORIES;
+            
+            categorySelect.innerHTML = options.map(opt => 
+                `<option value="${opt.id}">${opt.icon} ${opt.name}</option>`
+            ).join('');
+        }
+
+        function setAddItemType(type) {
+            addItemType = type;
+            
+            const incomeBtn = document.getElementById('typeIncome');
+            const expenseBtn = document.getElementById('typeExpense');
+            
+            if (type === 'income') {
+                incomeBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-emerald-500/20 border border-emerald-500/50 text-emerald-400';
+                expenseBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700';
+            } else {
+                expenseBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-rose-500/20 border border-rose-500/50 text-rose-400';
+                incomeBtn.className = 'flex-1 py-3 px-4 rounded-xl font-medium transition-all bg-slate-700/50 border border-slate-600/50 text-slate-400 hover:bg-slate-700';
+            }
+            
+            updateCategoryOptions();
+        }
+
+        function addItem() {
+            const categoryId = document.getElementById('categorySelect').value;
+            const amount = parseFloat(document.getElementById('itemAmount').value) || 0;
+            
+            if (amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (addItemType === 'income') {
+                allYearsData[selectedYear][selectedMonth].income[categoryId] += amount;
+            } else {
+                allYearsData[selectedYear][selectedMonth].expenses[categoryId] += amount;
+            }
+            
+            recalculateBalances(selectedYear, selectedMonth);
+            saveData();
+            renderDashboard();
+            closeModal();
+        }
+
+        document.getElementById('yearSelect').addEventListener('change', function(e) {
+            selectedYear = parseInt(e.target.value);
+            renderDashboard();
+        });
+
+        document.getElementById('monthSelect').addEventListener('change', function(e) {
+            selectedMonth = parseInt(e.target.value);
+            renderDashboard();
+        });
+
+        document.getElementById('editBtn').addEventListener('click', function() {
+            editMode = !editMode;
+            this.textContent = editMode ? '✓ Done' : '✎ Edit';
+            this.className = editMode 
+                ? 'px-4 py-3 rounded-xl font-medium transition-all bg-purple-500 text-white shadow-lg shadow-purple-500/30'
+                : 'px-4 py-3 rounded-xl font-medium transition-all glass border border-slate-700/50 text-slate-300 hover:border-purple-500/50';
+            renderDashboard();
+        });
+
+        document.getElementById('addItemBtn').addEventListener('click', openModal);
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('typeIncome').addEventListener('click', () => setAddItemType('income'));
+        document.getElementById('typeExpense').addEventListener('click', () => setAddItemType('expense'));
+        document.getElementById('confirmAddItem').addEventListener('click', addItem);
+
+        document.getElementById('addItemModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        populateYearDropdown();
+        initializeAllData();
+        renderDashboard();
+    </script>
+</body>
+</html>
